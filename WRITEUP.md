@@ -10,7 +10,7 @@
 > of them. They don't read it the same way.
 
 **Given:** A web service with endpoints at `/`, `/convoy/manifest`, `/convoy/checkpoint`, and `/convoy/vault`.
-**Target URL:** `https://<your-render-deployment>.onrender.com/` (or local `http://127.0.0.1:5000/`)
+**Target URL:** `https://roadrunners-ghost-convoy.onrender.com/` 
 **Flag Format:** `OWASP{...}`
 
 ## Flag
