@@ -38,17 +38,53 @@ and releasing the flag.
 
 ## Step 1 — Application Reconnaissance
 
-The landing page (`/`) introduces the Roadrunners crew and the three-layer
-checkpoint stack guarding the vault.
+The landing page (`/`) introduces the Roadrunners crew (Razorwick, Nullpatch,
+Signal-9, and Anvil) and the three-layer checkpoint stack guarding the vault.
 
-`GET /convoy/manifest` shows a ledger of past runs — crucially, it logs a
-*rejected* attempt at both `corpo-admin` and `CORPO-ADMIN`, which tells us
-two things: the target string is `corpo-admin`, and simple case variation
-is already accounted for by the filter.
+![Ghost Convoy landing page — briefing and crew roster](images/01-dossier-top.png)
 
-`GET /convoy/vault` while unauthenticated returns a locked page (403).
+Scrolling down shows the current vault status (`Vault sealed.`) and documents
+the checkpoint interface: `POST /convoy/checkpoint`, expecting a JSON body
+with `callsign` and `manifest_code`, plus the `X-Convoy-Clearance` header.
 
-A plain `POST /convoy/checkpoint` with `{"callsign": "corpo-admin", "manifest_code": "RUNNER-7"}` and header `X-Convoy-Clearance: RUNNER` is rejected immediately as `"Checkpoint Drone"` — confirming a front-line blocklist fires before anything else is evaluated.
+![Ghost Convoy landing page — vault status and checkpoint interface](images/01-dossier-bottom.png)
+
+`GET /convoy/manifest` shows a ledger of past runs (`0x41` through `0x46`).
+Crucially, it lists `corpo-admin` and `CORPO-ADMIN` (both with clearance
+`RUNNER`) as `drone rejected`, alongside `admin` (without a clearance header).
+The footnote points out that *"The Drone catches the obvious spelling every
+time, upper or lower. Nobody's logged a run that reached the floor beneath it."*
+This gives away both the target string (`corpo-admin`) and the fact that
+simple case variation is already handled by the filter.
+
+![Manifest ledger showing past runs and rejected callsigns](images/02-manifest-ledger.png)
+
+`GET /convoy/vault` while unauthenticated returns a locked page (`403`):
+
+![Vault sealed — access denied page (HTTP 403)](images/03-vault-sealed.png)
+
+Testing `POST /convoy/checkpoint` directly reveals three distinct rejection
+screens corresponding to the three layers:
+
+1. **Layer 1 — Checkpoint Drone (`403`):** Sending
+   `{"callsign": "corpo-admin", "manifest_code": "RUNNER-7"}` with header
+   `X-Convoy-Clearance: RUNNER` is stopped immediately by the front-line
+   blocklist before the other layers run.
+
+![Checkpoint Drone rejection screen](images/04-rejected-drone.png)
+
+2. **Layer 2 — Dispatch AI (`403`):** Using a non-blocked callsign such as
+   `"ghost-runner"` with a missing/invalid `X-Convoy-Clearance` header or a
+   wrong `manifest_code` fails at the Dispatch AI layer.
+
+![Dispatch AI rejection screen](images/05-rejected-dispatch.png)
+
+3. **Layer 3 — Corpo Mainframe (`403`):** Using a non-blocked callsign with
+   `X-Convoy-Clearance: RUNNER` and `manifest_code: "RUNNER-7"` passes both
+   front-line layers, reaches the Mainframe, and is rejected because the
+   normalized value does not match `corpo-admin`.
+
+![Corpo Mainframe rejection screen](images/06-rejected-mainframe.png)
 
 ## Step 2 — Source Code Audit (`app.py`)
 
@@ -172,9 +208,16 @@ curl -i -b cookies.txt https://<target>/convoy/vault
 <div class="flag-box">OWASP{ghost_convoy_nfkc_override}</div>
 ```
 
+![Vault cleared — flag revealed on /convoy/vault](images/07-vault-cleared.png)
+
+Returning to the landing page (`/`) with the cleared session cookie confirms
+the vault status has updated:
+
+![Ghost Convoy landing page after clearing the vault](images/08-dossier-cleared.png)
+
 *(Verified end-to-end both against the Flask dev server and against the
 production `gunicorn app:app` command used in deployment — the same
-payload clears the vault in both.)*
+input clears the vault in both.)*
 
 ## Step 5 — Automated Exploit Script
 
@@ -230,6 +273,32 @@ if __name__ == "__main__":
    The correct fix is to apply the exact same `unicodedata.normalize`
    (and the same form) at the perimeter *before* any blocklist check runs
    — never only at the final consumer of the data.
+
+## Remediation
+
+1. **Normalize consistently at every layer.** Apply the exact same Unicode
+   normalization form (e.g., `unicodedata.normalize("NFKC", value)`) before
+   performing validation at every boundary — not only in the backend.
+2. **Avoid relying on `.lower()` alone for canonicalization.** Case folding
+   does not collapse compatibility characters such as fullwidth letters,
+   ligatures, or Roman numerals.
+3. **Prefer allowlists where appropriate.** For structured identifiers such
+   as callsigns, restricting input to expected ASCII characters prevents
+   confusable or compatibility-equivalent variants altogether.
+
+## Screenshots Index
+
+| File | Description |
+|---|---|
+| `images/01-dossier-top.png` | Landing page (`/`) briefing and crew roster |
+| `images/01-dossier-bottom.png` | Landing page vault status (sealed) and checkpoint interface |
+| `images/02-manifest-ledger.png` | Manifest ledger (`/convoy/manifest`) showing prior runs |
+| `images/03-vault-sealed.png` | Locked vault page (`/convoy/vault`, HTTP 403) |
+| `images/04-rejected-drone.png` | Layer 1 rejection (`Checkpoint Drone`) |
+| `images/05-rejected-dispatch.png` | Layer 2 rejection (`Dispatch AI`) |
+| `images/06-rejected-mainframe.png` | Layer 3 rejection (`Corpo Mainframe`) |
+| `images/07-vault-cleared.png` | Cleared vault page (`/convoy/vault`) displaying the flag |
+| `images/08-dossier-cleared.png` | Landing page (`/`) showing cleared status |
 
 ## Tools Used
 
