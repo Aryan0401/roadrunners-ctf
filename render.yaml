@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: roadrunners-ghost-convoy
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    healthCheckPath: /healthz
+    envVars:
+      - key: FLAG
+        value: "FLAG{ghost_convoy_nfkc_override}"
+      - key: SECRET_KEY
+        generateValue: true

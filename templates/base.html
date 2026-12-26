@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ghost Convoy{% endblock %} — Roadrunners</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">ROADRUNNERS</span>
+      <span class="sub">// unlicensed courier network</span>
+    </div>
+    {% block content %}{% endblock %}
+    <div class="nav">
+      <a href="/">dossier</a>
+      <a href="/convoy/manifest">manifest</a>
+      <a href="/convoy/vault">vault</a>
+    </div>
+  </div>
+</body>
+</html>
