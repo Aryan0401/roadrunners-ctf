@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: roadrunners-ghost-convoy
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    healthCheckPath: /healthz
+    envVars:
+      - key: FLAG
+        value: "OWASP{ghost_convoy_nfkc_override}"
+      - key: SECRET_KEY
+        generateValue: true

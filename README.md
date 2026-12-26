@@ -35,7 +35,7 @@ files) is safe for a black-box challenge.
 
 ```bash
 pip install -r requirements.txt
-FLAG="FLAG{test}" python3 app.py
+FLAG="OWASP{test}" python3 app.py
 # serves on http://127.0.0.1:5000
 ```
 

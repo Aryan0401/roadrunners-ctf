@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dossier{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <h1>Nobody runs the <span>Ghost Convoy</span> twice.</h1>
+  <p class="lede">
+    Three layers stand between the sprawl's loading docks and the vault the
+    corps call untouchable: a Checkpoint Drone that skims every manifest,
+    a Dispatch AI that only talks to couriers holding clearance, and the
+    Corpo Mainframe underneath both of them, still running on code nobody
+    has read since the war. The Roadrunners have moved cargo past the first
+    two for years. Nobody has made the Mainframe blink.
+  </p>
+</div>
+
+<hr class="rule">
+
+<div class="panel">
+  <div class="ptitle">crew roster — last confirmed sighting</div>
+  <div class="crew">
+    <div class="card">
+      <div class="role">wheelman</div>
+      <div class="name">Razorwick</div>
+      <div class="line">Knows every service tunnel between here and the docks. Doesn't ask what's in the crates.</div>
+    </div>
+    <div class="card">
+      <div class="role">netrunner</div>
+      <div class="name">Nullpatch</div>
+      <div class="line">Wrote half the Drone's firmware before she walked. Still thinks in its syntax.</div>
+    </div>
+    <div class="card">
+      <div class="role">fixer</div>
+      <div class="name">Signal-9</div>
+      <div class="line">Brokers the jobs, reads the contracts, never touches a manifest personally.</div>
+    </div>
+    <div class="card">
+      <div class="role">muscle</div>
+      <div class="name">Anvil</div>
+      <div class="line">Ex-corp security. Knows exactly how the Dispatch AI is supposed to behave.</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="ptitle">vault status</div>
+  <div class="status-line">
+    {% if cleared %}
+      <span class="dot ok"></span> Ghost Convoy cleared — the Mainframe let something through.
+    {% else %}
+      <span class="dot bad"></span> Vault sealed. No convoy has reached the Mainframe's floor.
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="ptitle">checkpoint interface</div>
+  <p style="color:var(--muted); font-size:13.5px; line-height:1.7; margin-top:0;">
+    <span class="endpoint">POST /convoy/checkpoint</span> — JSON body with
+    <code>callsign</code> and <code>manifest_code</code>.
+    Requires header <code>X-Convoy-Clearance</code>.
+    Three systems read this request. They do not agree on what it says.
+  </p>
+</div>
+
+{% endblock %}

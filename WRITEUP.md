@@ -11,12 +11,12 @@
 
 **Given:** A web service with endpoints at `/`, `/convoy/manifest`, `/convoy/checkpoint`, and `/convoy/vault`.
 **Target URL:** `https://<your-render-deployment>.onrender.com/` (or local `http://127.0.0.1:5000/`)
-**Flag Format:** `FLAG{...}`
+**Flag Format:** `OWASP{...}`
 
 ## Flag
 
 ```
-FLAG{ghost_convoy_nfkc_override}
+OWASP{ghost_convoy_nfkc_override}
 ```
 
 ## Summary
@@ -169,7 +169,7 @@ curl -i -b cookies.txt https://<target>/convoy/vault
 ### Response Body
 
 ```html
-<div class="flag-box">FLAG{ghost_convoy_nfkc_override}</div>
+<div class="flag-box">OWASP{ghost_convoy_nfkc_override}</div>
 ```
 
 *(Verified end-to-end both against the Flask dev server and against the
@@ -212,7 +212,7 @@ if __name__ == "__main__":
 | Injected field | `callsign: "ｃｏｒｐｏ－ａｄｍｉｎ"` (fullwidth) |
 | Front-line view | no blocked substring present |
 | Backend view (post-NFKC) | `corpo-admin` |
-| Flag | `FLAG{ghost_convoy_nfkc_override}` |
+| Flag | `OWASP{ghost_convoy_nfkc_override}` |
 
 ## Root Cause & Vulnerability Explanation
 

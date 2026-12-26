@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Checkpoint — Rejected{% endblock %}
+{% block content %}
+
+<h2>Transmission rejected</h2>
+
+<div class="reject-box">
+  {% if reason == "drone" %}
+    <strong>Checkpoint Drone:</strong> flagged manifest. Known pattern, no clearance extended.
+  {% elif reason == "dispatch" %}
+    <strong>Dispatch AI:</strong> clearance header present, manifest still doesn't check out.
+  {% else %}
+    <strong>Corpo Mainframe:</strong> read the manifest its own way. Didn't like what it saw.
+  {% endif %}
+</div>
+
+{% endblock %}
